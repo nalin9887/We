@@ -1,0 +1,838 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For Monika (Tanishq) - From Nalin</title>
+    
+    <!-- 1. Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- 3. Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,500&display=swap');
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body { 
+            margin: 0; 
+            background-color: #050505; 
+            color: white; 
+            overflow-x: hidden; 
+            overscroll-behavior-y: none;
+        }
+        
+        #root:empty::before {
+            content: 'Loading Our Universe...';
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100dvh;
+            color: #ec4899;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 2px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .font-hand { font-family: 'Dancing Script', cursive; }
+        .font-body { font-family: 'Montserrat', sans-serif; }
+        .font-head { font-family: 'Playfair Display', serif; }
+
+        .scroll-container {
+            scroll-snap-type: y mandatory;
+            overflow-y: scroll;
+            height: 100dvh;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .section {
+            scroll-snap-align: start;
+            min-height: 100dvh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in-up { animation: fadeIn 1s ease-out forwards; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+
+        @keyframes popIn { 
+            0% { transform: scale(0.8); opacity: 0; } 
+            100% { transform: scale(1); opacity: 1; } 
+        }
+        .animate-pop-in { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .animate-beat { animation: beat 1s infinite; }
+
+        ::-webkit-scrollbar { display: none; }
+        
+        /* Game Animations (Fixed for Mobile full height) */
+        @keyframes bubbleRise {
+            0% { top: 110%; transform: scale(0.8); opacity: 0; }
+            10% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { top: -20%; transform: scale(1.1); opacity: 0; }
+        }
+
+        /* Parallax Backgrounds */
+        .stars-bg {
+            background-image: radial-gradient(2px 2px at 20px 30px, #eee, rgba(0,0,0,0)),
+                              radial-gradient(2px 2px at 40px 70px, #fff, rgba(0,0,0,0)),
+                              radial-gradient(2px 2px at 50px 160px, #ddd, rgba(0,0,0,0)),
+                              radial-gradient(2px 2px at 90px 40px, #fff, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: twinkle 4s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: #ec4899;
+            box-shadow: 0 0 15px #ec4899;
+            animation: scan 1.5s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* Timeline Line */
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(236, 72, 153, 0.3);
+            z-index: 0;
+        }
+        @media (min-width: 768px) {
+            .timeline-line::before { left: 50%; transform: translateX(-50%); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { createRoot } = ReactDOM;
+
+        // --- Custom Icons ---
+        const Icon = ({ d, size=24, className="" }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {d}
+            </svg>
+        );
+
+        const Icons = {
+            Heart: (p) => <Icon {...p} d={<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>} fill={p.fill || "none"} />,
+            HeartCrack: (p) => <Icon {...p} d={<><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="m12 13-1-3 2-2-2-2 2-2"/></>} />,
+            ImageIcon: (p) => <Icon {...p} d={<><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></>} />,
+            Phone: (p) => <Icon {...p} d={<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>} />,
+            Sparkles: (p) => <Icon {...p} d={<><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></>} />,
+            Shield: (p) => <Icon {...p} d={<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>} />,
+            ShieldCheck: (p) => <Icon {...p} d={<><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></>} />,
+            Unlock: (p) => <Icon {...p} d={<><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></>} />,
+            MessageHeart: (p) => <Icon {...p} d={<><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M14.828 7.757a2 2 0 0 0-2.828 0L12 7.828l-.172-.071a2 2 0 0 0-2.828 2.828L12 13.414l2.828-2.829a2 2 0 0 0 0-2.828Z"/></>} />,
+            Zap: (p) => <Icon {...p} d={<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>} />,
+            Plane: (p) => <Icon {...p} d={<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.2-1.1.6L3 8l6 5-3 3-3.7-.7c-.4 0-.8.3-1 .7L1 17l4.5 1.5L7 23l1-1.3c.4-.2.7-.6.7-1L8 17l3-3 5 6l1.8-.7c.4-.2.7-.6.6-1.1Z"/>} />,
+            Coffee: (p) => <Icon {...p} d={<><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" x2="6" y1="2" y2="4"/><line x1="10" x2="10" y1="2" y2="4"/><line x1="14" x2="14" y1="2" y2="4"/></>} />,
+            Music: (p) => <Icon {...p} d={<><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></>} />,
+            Compass: (p) => <Icon {...p} d={<><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></>} />,
+            Fingerprint: (p) => <Icon {...p} d={<><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M11.5 3a8.5 8.5 0 0 0-7.5 9c0 1.26.4 2.51.76 3.76"/><path d="M12 7a5 5 0 0 1 5 5c0 1.5-.5 3-1.5 4.5"/><path d="M15.5 3c1.5 1.5 2.5 3.5 2.5 5.5 0 3-1.5 6-3 8"/><path d="M18.5 10c1.5 2 2 4.5 1.5 7"/><path d="M21.5 12A9.5 9.5 0 0 0 12 2.5"/></>} />,
+            Crown: (p) => <Icon {...p} d={<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>} />,
+            MapPin: (p) => <Icon {...p} d={<><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>} />,
+            CalendarHeart: (p) => <Icon {...p} d={<><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M21.2 15.6C22.3 16.6 22 18.2 21 19l-3 3-3-3c-1-.8-1.3-2.4-.2-3.4.9-.9 2.5-1 3.5.1l-.3.2.3-.2c1-1.1 2.6-1 3.5-.1Z"/></>} />,
+            Check: (p) => <Icon {...p} d={<path d="M20 6 9 17l-5-5"/>} />
+        };
+
+        // --- 1. Intro Section ---
+        const Intro = () => (
+          <div className="section bg-[radial-gradient(ellipse_at_center,_#2e0c1f_0%,_#050505_100%)] items-center justify-center p-6 text-center relative stars-bg">
+            <div className="absolute inset-0 pointer-events-none">
+               {[...Array(20)].map((_, i) => (
+                 <div key={i} className="absolute bg-pink-300 rounded-full animate-pulse" 
+                      style={{
+                        top: `${Math.random() * 100}%`, left: `${Math.random() * 100}%`, 
+                        width: Math.random() * 4 + 'px', height: Math.random() * 4 + 'px',
+                        opacity: Math.random() * 0.5, animationDuration: `${Math.random() * 4 + 2}s`
+                      }} 
+                 />
+               ))}
+            </div>
+            
+            <div className="z-10 animate-fade-in-up flex flex-col items-center w-full">
+                <Icons.Heart size={64} className="text-pink-500 mb-6 animate-beat drop-shadow-[0_0_20px_rgba(236,72,153,0.8)]" fill="currentColor" />
+                <p className="font-hand text-3xl text-pink-300 mb-2">A story written for</p>
+                <h1 className="font-head text-5xl md:text-7xl mb-4 bg-clip-text text-transparent bg-gradient-to-r from-pink-200 via-white to-purple-300 drop-shadow-2xl px-2 leading-tight">
+                    Monika & Nalin
+                </h1>
+                <p className="font-hand text-2xl text-purple-300 mb-8">(My lovely Tanishq)</p>
+                
+                <div className="bg-white/5 backdrop-blur-md p-5 rounded-3xl border border-white/10 w-full max-w-sm md:max-w-md mx-auto shadow-2xl mt-2">
+                  <p className="font-body text-gray-300 text-sm md:text-base leading-relaxed">
+                     It started with a chaotic spark, survived a massive storm on Day 1, and bloomed into a 4-hour conversation that changed everything. <br/><br/>
+                     <span className="italic text-pink-400 font-medium">This is our universe. Scroll down to enter.</span>
+                  </p>
+                </div>
+                
+                <div className="mt-8 flex flex-col items-center animate-bounce opacity-70">
+                    <span className="font-body text-[10px] tracking-[0.3em] uppercase text-gray-400 mb-2">Dive In</span>
+                    <div className="w-[1px] h-8 bg-gradient-to-b from-pink-500 to-transparent"></div>
+                </div>
+            </div>
+          </div>
+        );
+
+        // --- 2. The Mistake (Day 1) ---
+        const TheMistake = () => {
+          const [step, setStep] = useState(0);
+          const ref = useRef(null);
+
+          useEffect(() => {
+            const observer = new IntersectionObserver((entries) => {
+              if (entries[0].isIntersecting && step === 0) {
+                setTimeout(() => setStep(1), 600);
+                setTimeout(() => setStep(2), 2200);
+                setTimeout(() => setStep(3), 4000);
+              }
+            }, { threshold: 0.5 });
+            if (ref.current) observer.observe(ref.current);
+            return () => observer.disconnect();
+          }, [step]);
+
+          return (
+            <div ref={ref} className="section bg-[#0a0508] items-center justify-center p-4 relative transition-colors duration-1000">
+              {step >= 3 && <div className="absolute inset-0 bg-red-950/20 transition-opacity duration-1000"></div>}
+              
+              <h2 className="font-head text-4xl text-white mb-2 z-10 text-center">Day 1: The Chaos</h2>
+              <p className="font-body text-sm text-gray-400 mb-6 z-10 italic text-center">When excitement overrode my brain.</p>
+              
+              <div className="w-full max-w-md bg-black/80 border border-gray-800 rounded-3xl p-4 md:p-5 shadow-2xl z-10 relative overflow-hidden backdrop-blur-sm mx-auto">
+                 <div className="flex flex-col space-y-4 font-body text-sm">
+                    {step >= 1 && (
+                        <div className="self-end bg-gradient-to-r from-pink-600 to-purple-600 text-white p-3 md:p-4 rounded-2xl rounded-br-none animate-pop-in max-w-[85%] shadow-lg break-words">
+                           You are literally so amazing. I like you ALOT already.
+                        </div>
+                    )}
+                    
+                    {step >= 2 && (
+                        <div className="self-end bg-pink-900/50 text-white p-3 md:p-4 rounded-2xl rounded-br-none animate-pop-in max-w-[85%] flex flex-col items-center border border-pink-500/50 relative overflow-hidden group">
+                           <div className="absolute inset-0 bg-red-500/10 animate-pulse"></div>
+                           <div className="w-full h-16 md:h-20 bg-black/50 rounded-lg flex items-center justify-center backdrop-blur-md border border-white/10 mb-2 relative">
+                               <Icons.ImageIcon size={32} className="opacity-30 text-pink-300" />
+                               <span className="absolute text-[10px] uppercase tracking-widest text-pink-300/50 rotate-45 font-bold">CENSORED</span>
+                           </div>
+                           <span className="text-[10px] md:text-xs italic opacity-90 text-center text-pink-200 leading-tight">
+                              [Sent an explicit photo in dumb, blind excitement... instant regret]
+                           </span>
+                        </div>
+                    )}
+
+                    {step >= 3 && (
+                        <div className="self-start bg-gray-800 text-red-400 p-3 md:p-4 rounded-2xl rounded-bl-none animate-pop-in max-w-[85%] mt-4 border border-red-900/50 shadow-md break-words">
+                           What is wrong with you? I hate this. Don't talk to me.
+                        </div>
+                    )}
+                 </div>
+              </div>
+
+              {step >= 3 && (
+                  <div className="mt-8 text-center z-10 animate-fade-in-up px-6 max-w-sm mx-auto">
+                      <Icons.HeartCrack size={40} className="text-red-500 mx-auto mb-3 animate-pulse" />
+                      <p className="font-serif italic text-red-200/80 text-sm md:text-base leading-relaxed">
+                          "I ruined it. You hated me, and you had every right to. But losing you before I even knew you felt completely wrong."
+                      </p>
+                  </div>
+              )}
+            </div>
+          );
+        };
+
+        // --- 3. The Chase ---
+        const TheChase = () => {
+          const [chatStep, setChatStep] = useState(0);
+          const [hasStarted, setHasStarted] = useState(false);
+          const containerRef = useRef(null);
+
+          const chats = [
+            { id: 1, text: "Monika, I am so incredibly sorry.", side: "right", delay: 500 },
+            { id: 2, text: "I was stupid. That isn't who I am.", side: "right", delay: 1800 },
+            { id: 3, text: "Leave me alone.", side: "left", delay: 3500 },
+            { id: 4, text: "I know I messed up. But please, just let me apologize properly.", side: "right", delay: 5500 },
+            { id: 5, text: "Give me one chance to show you the real Nalin.", side: "right", delay: 7500 },
+            { id: 6, text: "...", type: "system", delay: 9000 },
+            { id: 7, text: "Why are you trying so hard to fix this?", side: "left", delay: 10500 },
+            { id: 8, text: "Because I genuinely want to know YOU. I can't let my stupidity ruin this.", side: "right", delay: 12500 },
+            { id: 9, text: "Fine. One chance. Don't make me regret it.", side: "left", delay: 15000 },
+          ];
+
+          useEffect(() => {
+            const observer = new IntersectionObserver((entries) => {
+              if (entries[0].isIntersecting && !hasStarted) {
+                setHasStarted(true);
+                chats.forEach((chat) => {
+                  setTimeout(() => setChatStep(chat.id), chat.delay);
+                });
+              }
+            }, { threshold: 0.5 });
+            if (containerRef.current) observer.observe(containerRef.current);
+            return () => observer.disconnect();
+          }, [hasStarted]);
+
+          return (
+            <div ref={containerRef} className="section bg-[#050814] items-center p-4 md:p-6 relative flex flex-col">
+              <h2 className="font-head text-4xl text-blue-200 mt-10 mb-2 z-10 text-center">The Chase</h2>
+              <p className="font-body text-gray-400 text-sm mb-6 z-10 italic text-center">I swallowed my pride because you were worth it.</p>
+              
+              <div className="w-full max-w-md flex-1 overflow-y-auto space-y-3 px-1 pb-16 flex flex-col z-10 mx-auto">
+                {chats.map((chat) => (
+                  chatStep >= chat.id && (
+                    <div key={chat.id} className={`flex w-full ${chat.side === 'right' ? 'justify-end' : chat.side === 'left' ? 'justify-start' : 'justify-center'} animate-pop-in`}>
+                      {chat.type === 'system' ? (
+                        <div className="text-gray-500 text-xs animate-pulse italic mt-2 mb-2 bg-gray-900/50 px-4 py-1 rounded-full">
+                          {chat.text}
+                        </div>
+                      ) : (
+                        <div className={`max-w-[85%] p-3 md:p-4 rounded-2xl shadow-sm text-sm font-body break-words ${chat.side === 'right' ? 'bg-blue-600 text-white rounded-br-none' : 'bg-gray-800 text-gray-200 border border-gray-700 rounded-bl-none'}`}>
+                          {chat.text}
+                        </div>
+                      )}
+                    </div>
+                  )
+                ))}
+              </div>
+            </div>
+          );
+        };
+
+        // --- 4. The 4-Hour Call ---
+        const TheCall = () => {
+          const [phase, setPhase] = useState(0); 
+          const [displayTime, setDisplayTime] = useState("22:00");
+          const [visibleChats, setVisibleChats] = useState([]);
+          const [bgOpacities, setBgOpacities] = useState({ eve: 1, night: 0, dawn: 0 });
+
+          const messages = [
+            { t: "22:15", msg: "I'm surprised you actually called.", s: "left" },
+            { t: "23:30", msg: "I love your voice, Tanishq. We have so much in common.", s: "right" },
+            { t: "00:45", msg: "Our vibes match perfectly. I haven't talked like this in ages.", s: "left" },
+            { t: "01:30", msg: "I'm just smiling at my phone like an idiot.", s: "right" },
+            { t: "02:00", msg: "It's been 4 hours... how did time pass so fast?", s: "right" },
+          ];
+
+          const startTalking = () => {
+            setPhase(1);
+            let h = 22, m = 0;
+            const interval = setInterval(() => {
+              m += 15;
+              if (m >= 60) { m = 0; h++; }
+              if (h >= 24) h = 0;
+              
+              const tStr = `${h < 10 ? '0'+h : h}:${m === 0 ? '00' : m}`;
+              setDisplayTime(tStr);
+
+              if (h === 22) setBgOpacities({ eve: 1, night: 0, dawn: 0 });
+              else if (h === 23) setBgOpacities({ eve: 0.5, night: 0.8, dawn: 0 });
+              else if (h === 0) setBgOpacities({ eve: 0, night: 1, dawn: 0 });
+              else if (h === 1) setBgOpacities({ eve: 0, night: 0.8, dawn: 0.4 });
+              else if (h === 2) setBgOpacities({ eve: 0, night: 0.4, dawn: 1 });
+
+              const found = messages.find(item => item.t === tStr);
+              if (found) setVisibleChats(prev => [...prev, found]);
+
+              if (h === 2 && m === 15) {
+                clearInterval(interval);
+                setTimeout(() => setPhase(2), 1000);
+              }
+            }, 300);
+          };
+
+          return (
+            <div className="section text-white items-center relative overflow-hidden flex flex-col">
+              <div className="absolute inset-0 bg-gradient-to-b from-indigo-900 to-gray-900 transition-opacity duration-1000" style={{ opacity: bgOpacities.eve }}></div>
+              <div className="absolute inset-0 bg-gradient-to-b from-black to-slate-900 transition-opacity duration-1000" style={{ opacity: bgOpacities.night }}></div>
+              <div className="absolute inset-0 bg-gradient-to-b from-purple-900 via-pink-900 to-orange-800 transition-opacity duration-1000" style={{ opacity: bgOpacities.dawn }}></div>
+
+              <div className="z-10 w-full flex flex-col items-center flex-1 pt-16 p-4">
+                {phase === 0 ? (
+                  <div className="text-center mt-20 max-w-sm px-4">
+                    <h2 className="font-head text-4xl mb-4 text-pink-200">2 Days Later</h2>
+                    <p className="font-body text-gray-300 mb-8 leading-relaxed text-sm md:text-base">We connected over a call. I was nervous, hoping you wouldn't hang up. But then...</p>
+                    <button onClick={startTalking} className="bg-gradient-to-r from-pink-500 to-purple-600 text-white px-8 py-4 rounded-full font-bold shadow-[0_0_20px_rgba(219,39,119,0.5)] active:scale-95 transition transform flex items-center gap-3 mx-auto">
+                        <Icons.Phone size={20} /> Answer Call
+                    </button>
+                  </div>
+                ) : phase === 1 ? (
+                  <>
+                    <div className="fixed top-16 bg-black/50 backdrop-blur-md px-6 py-2 rounded-full border border-white/20 font-mono text-2xl font-bold shadow-2xl z-20 text-pink-300 animate-pulse">
+                      {displayTime}
+                    </div>
+                    <div className="w-full max-w-md mt-16 space-y-4 pb-20">
+                      {visibleChats.map((c, i) => (
+                        <div key={i} className={`flex ${c.s === 'right' ? 'justify-end' : 'justify-start'} animate-pop-in`}>
+                          <div className={`p-3 md:p-4 rounded-2xl max-w-[85%] text-sm font-body shadow-lg break-words ${c.s === 'right' ? 'bg-gradient-to-br from-pink-600 to-purple-600 text-white' : 'bg-white/10 backdrop-blur-md text-gray-100 border border-white/20'}`}>{c.msg}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                ) : (
+                  <div className="absolute inset-0 bg-black/70 backdrop-blur-md flex flex-col items-center justify-center animate-fade-in z-30 text-center p-4">
+                    <div className="bg-gradient-to-b from-white/10 to-transparent p-6 md:p-8 rounded-3xl border border-white/20 w-full max-w-md shadow-2xl">
+                        <Icons.Sparkles size={48} className="text-yellow-400 mx-auto mb-4 animate-float" />
+                        <h1 className="font-head text-4xl md:text-5xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-pink-200 to-yellow-200">4 Magic Hours</h1>
+                        <p className="font-body text-gray-200 leading-relaxed text-sm md:text-base italic">
+                            "I realized our vibes matched perfectly. We were just so happy. From that moment, I knew you were special."
+                        </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        };
+
+        // --- 5. The Safe Space ---
+        const TheSafeSpace = () => {
+          const [unlocked, setUnlocked] = useState(false);
+
+          return (
+            <div className="section bg-slate-950 items-center justify-center relative overflow-hidden flex flex-col">
+               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_#1e1b4b_0%,_#020617_100%)]"></div>
+               
+               <div className="z-10 text-center flex flex-col items-center w-full max-w-lg px-6">
+                  {!unlocked ? (
+                      <div className="animate-fade-in-up flex flex-col items-center w-full">
+                          <div className="w-20 h-20 bg-gray-900 rounded-full flex items-center justify-center mb-6 shadow-inner border border-gray-700">
+                             <Icons.Shield size={32} className="text-gray-500" />
+                          </div>
+                          <h2 className="font-head text-3xl md:text-4xl text-gray-200 mb-4">Playing It Safe</h2>
+                          <p className="font-body text-gray-400 mb-8 leading-relaxed text-sm md:text-base">
+                            I know your past wasn't kind. I know why you built these walls and why you want to play it safe with me. I respect that completely.
+                          </p>
+                          <button 
+                            onClick={() => setUnlocked(true)}
+                            className="bg-indigo-600 text-white px-6 py-3 rounded-full font-bold shadow-[0_0_20px_rgba(79,70,229,0.4)] active:scale-95 transition transform flex items-center gap-2 text-sm md:text-base"
+                          >
+                            <Icons.Unlock size={18} /> I Will Wait For You
+                          </button>
+                      </div>
+                  ) : (
+                      <div className="animate-pop-in flex flex-col items-center w-full">
+                          <div className="w-24 h-24 bg-pink-900/40 rounded-full flex items-center justify-center mb-6 shadow-[0_0_40px_rgba(236,72,153,0.4)] border border-pink-500/50">
+                             <Icons.ShieldCheck size={40} className="text-pink-400 animate-float" />
+                          </div>
+                          <h2 className="font-head text-3xl md:text-4xl text-pink-300 mb-4">Your Happiness</h2>
+                          <p className="font-body text-gray-300 leading-relaxed italic text-base md:text-lg mb-6">
+                            "You don't have to rush. I am just genuinely happy being here, making you smile, and matching your amazing vibe."
+                          </p>
+                          <div className="text-pink-400 font-hand text-3xl md:text-4xl">- Nalin</div>
+                      </div>
+                  )}
+               </div>
+            </div>
+          );
+        };
+
+        // --- 6. Custom Flirt Generator ---
+        const FlirtMachine = () => {
+          const lines = [
+            "Monika, even if I had a thousand eyes, I’d only look at you.",
+            "Tanishq, your name means jewel, but honestly, you outshine them all.",
+            "I thought that 4-hour call was long, but I want our lives to be longer together.",
+            "Are you a Wi-Fi signal? Because I'm feeling a massive connection since that call.",
+            "Tanishq... just saying your name makes me smile like an absolute idiot.",
+            "I messed up on Day 1 just so I could spend the rest of my life making it up to you.",
+            "Monika, if being cute was a crime, you'd be serving a life sentence in my heart.",
+            "Every time my phone screen lights up, I pray it's a text from my Monika.",
+            "You want to play it safe, but my heart is already recklessly yours.",
+            "I don't need a map to know that my favorite destination is wherever you are.",
+            "Monika, your smile is literally the best part of my day.",
+            "I was chasing you on Day 1, and honestly? I'll never stop chasing you.",
+            "Tanishq, you have this vibe that makes the rest of the world blur out.",
+            "I just want to see you happy. That's my only goal right now.",
+            "4 hours wasn't enough. I need 40,000 more hours of hearing your voice."
+          ];
+          const [currentLine, setCurrentLine] = useState("Tap the button to see what's on my mind...");
+          const [animating, setAnimating] = useState(false);
+
+          const generateLine = () => {
+            if(animating) return;
+            setAnimating(true);
+            setTimeout(() => {
+                const random = lines[Math.floor(Math.random() * lines.length)];
+                setCurrentLine(random);
+                setAnimating(false);
+            }, 300);
+          };
+
+          return (
+             <div className="section bg-[#1a0b12] items-center justify-center p-4 md:p-6 relative flex flex-col">
+                 <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/always-grey.png')] opacity-20"></div>
+                 <div className="z-10 w-full max-w-lg flex flex-col items-center text-center">
+                     <Icons.MessageHeart size={56} className="text-pink-500 mb-4 animate-bounce" />
+                     <h2 className="font-head text-3xl md:text-4xl text-white mb-2">The Nalin Flirt Machine</h2>
+                     <p className="font-body text-pink-300 text-xs md:text-sm mb-6">Personalized just for Tanishq 💖</p>
+                     
+                     <div className="bg-white/10 backdrop-blur-md border border-pink-500/30 rounded-3xl p-6 mb-6 min-h-[140px] md:min-h-[160px] flex items-center justify-center w-full shadow-[0_0_30px_rgba(236,72,153,0.1)]">
+                         <p className={`font-serif text-lg md:text-2xl text-pink-100 leading-relaxed italic transition-opacity duration-300 ${animating ? 'opacity-0' : 'opacity-100'}`}>
+                            "{currentLine}"
+                         </p>
+                     </div>
+                     
+                     <button onClick={generateLine} className="bg-gradient-to-r from-pink-500 to-rose-500 text-white px-6 py-3 rounded-full font-bold shadow-lg active:scale-95 transition transform flex items-center gap-2 text-sm md:text-base">
+                         <Icons.Zap size={18} fill="currentColor" /> Hit Me Again!
+                     </button>
+                 </div>
+             </div>
+          );
+        };
+
+        // --- 7. Mini Game: Pop the Love Bubbles (Fixed Mobile Animations) ---
+        const MiniGame = () => {
+          const [bubbles, setBubbles] = useState([]);
+          const [score, setScore] = useState(0);
+          const [isPlaying, setIsPlaying] = useState(false);
+          const [timeLeft, setTimeLeft] = useState(15);
+          const words = ["Smile", "Vibe", "Voice", "Eyes", "Laugh", "Cute", "Monika", "Tanishq", "Love", "Us"];
+
+          const startGame = () => {
+            setIsPlaying(true);
+            setScore(0);
+            setTimeLeft(15);
+            setBubbles([]);
+          };
+
+          useEffect(() => {
+            let interval, timer;
+            if (isPlaying && timeLeft > 0) {
+                interval = setInterval(() => {
+                    const id = Date.now() + Math.random();
+                    const left = Math.random() * 70 + 15; // keep inside screen bounds
+                    const word = words[Math.floor(Math.random() * words.length)];
+                    setBubbles(prev => [...prev, { id, left, word }]);
+                    
+                    setTimeout(() => {
+                        setBubbles(prev => prev.filter(b => b.id !== id));
+                    }, 4000);
+                }, 600);
+
+                timer = setInterval(() => {
+                    setTimeLeft(prev => prev - 1);
+                }, 1000);
+            } else if (timeLeft === 0) {
+                setIsPlaying(false);
+            }
+            return () => { clearInterval(interval); clearInterval(timer); };
+          }, [isPlaying, timeLeft]);
+
+          const popBubble = (e, id) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setScore(prev => prev + 1);
+            setBubbles(prev => prev.filter(b => b.id !== id));
+          };
+
+          return (
+            <div className="section bg-gradient-to-b from-[#1a0b12] to-[#2c081e] items-center justify-center relative overflow-hidden flex flex-col no-select">
+               <div className="z-20 text-center flex flex-col items-center mt-6 px-4">
+                   <h2 className="font-head text-3xl md:text-4xl text-white mb-2">Catch My Thoughts</h2>
+                   <p className="font-body text-pink-300 mb-4 text-xs md:text-sm">Tap the floating thoughts to catch them before time runs out!</p>
+                   
+                   {!isPlaying && timeLeft === 15 && (
+                       <button onClick={startGame} className="bg-white text-pink-700 px-6 py-3 rounded-full font-bold shadow-xl mt-4 active:scale-95 transition">Start Game</button>
+                   )}
+                   
+                   {isPlaying && (
+                       <div className="flex gap-6 bg-black/50 px-6 py-2 rounded-full border border-white/20 mt-2">
+                           <span className="font-mono text-base md:text-lg text-yellow-300">Time: {timeLeft}s</span>
+                           <span className="font-mono text-base md:text-lg text-pink-400">Caught: {score}</span>
+                       </div>
+                   )}
+
+                   {!isPlaying && timeLeft === 0 && (
+                       <div className="bg-black/60 backdrop-blur-md p-6 rounded-3xl mt-4 border border-pink-500/50 w-full max-w-sm">
+                           <h3 className="font-head text-2xl md:text-3xl text-pink-400 mb-2">Game Over!</h3>
+                           <p className="text-white mb-3 text-sm md:text-base">You caught {score} cute thoughts!</p>
+                           <p className="text-gray-300 italic text-xs md:text-sm">"Whether you caught 1 or 20, they are all true."</p>
+                           <button onClick={startGame} className="mt-4 bg-pink-600 text-white px-6 py-2 rounded-full text-sm active:scale-95 transition">Play Again</button>
+                       </div>
+                   )}
+               </div>
+
+               <div className="absolute inset-0 pointer-events-none overflow-hidden z-10">
+                   {bubbles.map(b => (
+                       <div key={b.id} 
+                            onPointerDown={(e) => popBubble(e, b.id)}
+                            className="absolute pointer-events-auto cursor-pointer flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-pink-400/80 to-purple-500/80 rounded-full shadow-[0_0_20px_rgba(236,72,153,0.5)] border border-white/40 backdrop-blur-sm"
+                            style={{ left: `${b.left}%`, top: '110%', animation: 'bubbleRise 4s linear forwards', touchAction: 'none' }}>
+                            <span className="font-hand text-white text-lg md:text-xl font-bold drop-shadow-md">{b.word}</span>
+                       </div>
+                   ))}
+               </div>
+            </div>
+          );
+        };
+
+        // --- 8. Our Tiny Adventures (What we can do together) ---
+        const TinyAdventures = () => {
+            const adventures = [
+                { title: "IKEA Date", desc: "Just to get lost, argue over furniture we aren't buying, and eat meatballs.", icon: <Icons.MapPin className="text-blue-300" /> },
+                { title: "Blossom Book House", desc: "Getting lost in the aisles and picking out books for each other.", icon: <Icons.Compass className="text-green-300" /> },
+                { title: "Arcade Battles", desc: "Going head-to-head. I might let you win (sometimes).", icon: <Icons.Zap className="text-yellow-300" /> },
+                { title: "Cuddle & Binge", desc: "Ordering too much food and falling asleep halfway through a movie.", icon: <Icons.Heart className="text-pink-300" /> }
+            ];
+
+            return (
+                <div className="section bg-[#0a0f1c] items-center justify-center p-4 md:p-6 flex flex-col relative overflow-hidden">
+                    <div className="absolute top-[-50px] right-[-50px] w-64 h-64 bg-pink-600/20 rounded-full blur-[80px]"></div>
+                    <div className="absolute bottom-[-50px] left-[-50px] w-64 h-64 bg-purple-600/20 rounded-full blur-[80px]"></div>
+                    
+                    <div className="z-10 w-full max-w-4xl text-center flex flex-col items-center">
+                        <h2 className="font-head text-4xl md:text-5xl text-white mb-3">Our Tiny Adventures</h2>
+                        <p className="font-body text-gray-400 text-sm md:text-base mb-10">Things we can do together in Bangalore (and beyond).</p>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                            {adventures.map((adv, idx) => (
+                                <div key={idx} className="bg-white/5 backdrop-blur-sm border border-white/10 p-5 rounded-3xl flex items-start gap-4 hover:bg-white/10 transition-colors">
+                                    <div className="p-3 bg-black/30 rounded-2xl shrink-0">
+                                        {adv.icon}
+                                    </div>
+                                    <div className="text-left">
+                                        <h3 className="font-head text-xl text-gray-100 mb-1">{adv.title}</h3>
+                                        <p className="font-body text-sm text-gray-400 leading-relaxed">{adv.desc}</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                        
+                        <p className="mt-8 font-hand text-2xl text-pink-400 animate-pulse">And a million more...</p>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 9. Bangalore Date Planner ---
+        const DatePlanner = () => {
+            const itinerary = [
+                { time: "4:00 PM", title: "The Pickup", desc: "Reaching your place. You looking gorgeous. Mandatory forehead kiss the second I see you." },
+                { time: "5:00 PM", title: "Cubbon Park Stroll", desc: "Walking hand-in-hand under the canopy. Including 20 minutes reserved strictly for non-stop puchies on a hidden bench." },
+                { time: "7:00 PM", title: "Cute Cafe (Koramangala)", desc: "Coffee, dessert, and me staring at you completely mesmerized while you talk." },
+                { time: "9:00 PM", title: "Late Night Drive", desc: "Cruising through the city with our favorite playlist. Random hugs from behind while we look at the city lights." },
+                { time: "11:00 PM", title: "The Drop Off", desc: "The hardest part of the day. Refusing to let you go inside for at least 15 minutes." }
+            ];
+
+            return (
+                <div className="section bg-[#120a11] items-center justify-center p-4 md:p-6 flex flex-col relative overflow-hidden">
+                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')] opacity-20"></div>
+                    
+                    <div className="z-10 w-full max-w-lg flex flex-col items-center">
+                        <Icons.CalendarHeart size={48} className="text-pink-500 mb-4 animate-float" />
+                        <h2 className="font-head text-3xl md:text-4xl text-white mb-2 text-center">The Perfect Bangalore Date</h2>
+                        <p className="font-body text-pink-300 text-xs md:text-sm mb-10 text-center">A fully planned itinerary for us.</p>
+                        
+                        <div className="w-full relative timeline-line">
+                            <div className="space-y-8 relative">
+                                {itinerary.map((item, idx) => (
+                                    <div key={idx} className="relative flex items-start gap-4 md:gap-6 md:even:flex-row-reverse group">
+                                        
+                                        {/* Dot */}
+                                        <div className="absolute left-[16px] md:left-1/2 md:-translate-x-1/2 top-1 w-3 h-3 bg-pink-500 rounded-full shadow-[0_0_10px_#ec4899] border-2 border-[#120a11] z-10 group-hover:scale-150 transition-transform"></div>
+                                        
+                                        {/* Content Box */}
+                                        <div className="ml-10 md:ml-0 md:w-1/2 md:pr-10 md:even:pl-10 md:even:pr-0">
+                                            <div className="bg-white/5 backdrop-blur-md border border-pink-500/20 p-4 rounded-2xl hover:border-pink-500/50 transition-colors">
+                                                <span className="font-mono text-xs text-pink-400 bg-pink-500/10 px-2 py-1 rounded inline-block mb-2">{item.time}</span>
+                                                <h3 className="font-head text-lg text-gray-100 mb-1">{item.title}</h3>
+                                                <p className="font-body text-sm text-gray-400 leading-relaxed">{item.desc}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- 10. Future Dreams (World Tour) ---
+        const FutureDreams = () => {
+          return (
+            <div className="section bg-blue-950 items-center justify-center relative overflow-hidden text-center p-4 md:p-6 flex flex-col">
+                <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                
+                <h2 className="font-head text-4xl md:text-5xl text-white mb-6 md:mb-10 z-10">Our Biggest Dreams</h2>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6 w-full max-w-4xl z-10">
+                    <div className="bg-white/10 backdrop-blur-md p-4 md:p-6 rounded-3xl border border-white/20 flex items-center gap-4 transition active:bg-white/20">
+                        <div className="w-12 h-12 md:w-14 md:h-14 bg-blue-500/30 rounded-full flex items-center justify-center shrink-0">
+                            <Icons.Plane size={24} className="text-blue-200" />
+                        </div>
+                        <div className="text-left">
+                            <h3 className="font-head text-lg md:text-2xl text-blue-100">Travel the World</h3>
+                            <p className="font-body text-xs md:text-sm text-gray-300">Making memories in places we've never been.</p>
+                        </div>
+                    </div>
+
+                    <div className="bg-white/10 backdrop-blur-md p-4 md:p-6 rounded-3xl border border-white/20 flex items-center gap-4 transition active:bg-white/20">
+                        <div className="w-12 h-12 md:w-14 md:h-14 bg-pink-500/30 rounded-full flex items-center justify-center shrink-0">
+                            <Icons.Heart size={24} className="text-pink-200" />
+                        </div>
+                        <div className="text-left">
+                            <h3 className="font-head text-lg md:text-2xl text-pink-100">Building a Life</h3>
+                            <p className="font-body text-xs md:text-sm text-gray-300">No matter how much you want to play it safe now, I'm aiming for forever.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          );
+        };
+
+        // --- 11. The Promise (Ending) ---
+        const ThePromise = () => {
+          const [holding, setHolding] = useState(false);
+          const [accepted, setAccepted] = useState(false);
+          const timer = useRef(null);
+
+          const start = (e) => {
+            if(e.cancelable) e.preventDefault();
+            setHolding(true);
+            timer.current = setTimeout(() => setAccepted(true), 2000);
+          };
+          
+          const end = () => {
+            setHolding(false);
+            clearTimeout(timer.current);
+          };
+
+          return (
+            <div className="section bg-black flex flex-col items-center justify-center p-6 text-center relative overflow-hidden no-select" onContextMenu={(e) => e.preventDefault()}>
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,_#600b36_0%,_#000000_100%)]"></div>
+              
+              {accepted && (
+                <div className="absolute inset-0 pointer-events-none">
+                   {[...Array(40)].map((_, i) => (
+                     <Icons.Heart key={i} size={24} className="absolute text-pink-500 animate-float" 
+                       style={{ left: Math.random()*100+'%', top: Math.random()*100+'%', animationDuration: Math.random()*2+2+'s', opacity: Math.random()*0.6+0.4, transform: `scale(${Math.random()*1.2 + 0.5})` }} />
+                   ))}
+                </div>
+              )}
+              
+              {!accepted ? (
+                <div className="z-10 animate-fade-in-up flex flex-col items-center w-full max-w-lg">
+                   <h2 className="font-head text-4xl md:text-5xl text-white mb-4 tracking-wide">The Final Step</h2>
+                   <p className="font-body text-gray-300 mb-10 max-w-sm text-sm md:text-base leading-relaxed px-4">
+                     I am hoping, praying, and waiting for the day I can proudly look at you and call you <span className="text-pink-400 font-bold">"my girl"</span>. <br/><br/>
+                     Hold down to seal the promise.
+                   </p>
+                   
+                   <button 
+                     onPointerDown={start} 
+                     onPointerUp={end} 
+                     onPointerLeave={end}
+                     onPointerCancel={end}
+                     style={{ touchAction: 'none' }}
+                     className={`w-28 h-28 md:w-36 md:h-36 rounded-full border-4 border-pink-500 flex items-center justify-center transition-all duration-300 relative overflow-hidden ${holding ? 'scale-90 bg-pink-900/50 shadow-[0_0_60px_rgba(236,72,153,0.8)]' : 'bg-black shadow-[0_0_20px_rgba(236,72,153,0.4)]'}`}
+                   >
+                     <Icons.Fingerprint size={56} className={`${holding ? 'text-pink-300 animate-pulse' : 'text-pink-500'} z-10 relative`} />
+                     {holding && <div className="scan-line top-0 bg-pink-400 shadow-[0_0_15px_#f472b6]"></div>}
+                   </button>
+                   
+                   <div className="mt-10 flex items-center gap-3">
+                      <div className="w-2 h-2 md:w-3 md:h-3 bg-pink-500 rounded-full animate-pulse shadow-[0_0_10px_#ec4899]"></div>
+                      <p className="text-[10px] md:text-xs text-pink-400 font-bold uppercase tracking-[0.3em]">Hold to claim us</p>
+                   </div>
+                </div>
+              ) : (
+                <div className="z-10 animate-pop-in flex flex-col items-center w-full px-4">
+                   <div className="w-24 h-24 md:w-32 md:h-32 bg-pink-900/40 rounded-full flex items-center justify-center mb-6 shadow-[0_0_60px_rgba(236,72,153,0.6)] border border-pink-400">
+                     <Icons.Crown size={48} className="text-pink-200 fill-current animate-float" />
+                   </div>
+                   
+                   <div className="bg-white/10 backdrop-blur-xl p-6 md:p-10 rounded-3xl border border-pink-500/30 w-full max-w-md shadow-[0_0_50px_rgba(0,0,0,0.5)]">
+                       <h1 className="font-head text-4xl md:text-6xl text-white mb-4 font-bold bg-clip-text text-transparent bg-gradient-to-r from-pink-300 to-purple-300">
+                         My Girl.
+                       </h1>
+                       <p className="font-body text-sm md:text-lg text-gray-200 mb-8 font-medium leading-relaxed">
+                         I promise to make you happy, Tanishq.<br/> I'm so glad you gave me that second chance.
+                       </p>
+                       
+                       <div className="bg-black/60 px-6 py-4 rounded-2xl border border-pink-500/20 transform -rotate-2 shadow-xl inline-block">
+                          <p className="font-hand text-3xl md:text-5xl text-pink-400">Love, Nalin ❤️</p>
+                       </div>
+                   </div>
+                </div>
+              )}
+            </div>
+          );
+        };
+
+        const App = () => {
+          return (
+            <div className="scroll-container bg-black">
+              <Intro />
+              <TheMistake />
+              <TheChase />
+              <TheCall />
+              <TheSafeSpace />
+              <FlirtMachine />
+              <MiniGame />
+              <TinyAdventures />
+              <DatePlanner />
+              <FutureDreams />
+              <ThePromise />
+            </div>
+          );
+        }
+
+        const root = createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
+
+```
